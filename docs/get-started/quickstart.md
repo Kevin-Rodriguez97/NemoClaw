@@ -51,6 +51,7 @@ The sandbox image is approximately 2.4 GB compressed. During image push, the Doc
 |------------|----------------------------------|
 | Node.js    | 22.16 or later |
 | npm        | 10 or later |
+| Container runtime | Docker or a tested compatible runtime listed below |
 | Platform   | See below |
 
 :::{warning} OpenShell lifecycle
@@ -79,19 +80,27 @@ The script installs Node.js if it is not already present, then runs the guided o
 
 :::{note}
 NemoClaw creates a fresh OpenClaw instance inside the sandbox during the onboarding process.
+The installer runs as your normal user and does not require `sudo` or root.
+It installs Node.js via nvm and NemoClaw via npm, both into user-local directories.
+Make sure Docker or a tested compatible runtime is installed and running before you start the installer.
+Installing Docker may require elevated privileges on Linux.
 :::
 
 ```bash
 curl -fsSL https://www.nvidia.com/nemoclaw.sh | bash
 ```
 
+During onboarding, the wizard prompts for an inference provider, any required credentials, and a sandbox name.
+The examples below use `my-assistant` as the sandbox name. Replace it with the name you chose during onboarding.
+
 If you use nvm or fnm to manage Node.js, the installer may not update your current shell's PATH.
 If `nemoclaw` is not found after install, run `source ~/.bashrc` (or `source ~/.zshrc` for zsh) or open a new terminal.
 
 :::{note}
-The onboard flow builds the sandbox image with `NEMOCLAW_DISABLE_DEVICE_AUTH=1` so the dashboard is immediately usable during setup.
+The quickstart onboarding flow builds the sandbox image with `NEMOCLAW_DISABLE_DEVICE_AUTH=1` so the dashboard is immediately usable during local setup.
 This is a build-time setting baked into the sandbox image, not a runtime knob.
 If you export `NEMOCLAW_DISABLE_DEVICE_AUTH` after onboarding finishes, it has no effect on an existing sandbox.
+For remote or network-exposed deployments, keep device auth enabled unless you explicitly intend to use this local-development shortcut.
 :::
 
 When the install completes, a summary confirms the running environment:
@@ -131,10 +140,10 @@ openclaw agent --agent main --local -m "hello" --session-id test
 
 ## Uninstall
 
-To remove NemoClaw and all resources created during setup, run the uninstall script:
+To remove NemoClaw and all resources created during setup, run:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/NVIDIA/NemoClaw/refs/heads/main/uninstall.sh | bash
+nemoclaw uninstall
 ```
 
 | Flag               | Effect                                              |
@@ -142,8 +151,6 @@ curl -fsSL https://raw.githubusercontent.com/NVIDIA/NemoClaw/refs/heads/main/uni
 | `--yes`            | Skip the confirmation prompt.                       |
 | `--keep-openshell` | Leave the `openshell` binary installed.              |
 | `--delete-models`  | Also remove NemoClaw-pulled Ollama models.           |
-
-For troubleshooting installation or onboarding issues, see the [Troubleshooting guide](../reference/troubleshooting.md).
 
 ## Next Steps
 
